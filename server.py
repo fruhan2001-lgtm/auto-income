@@ -3,6 +3,21 @@ import uuid
 import hmac
 import psycopg
 import os
+import urllib.request
+
+
+def telegram_test():
+    token = os.environ.get('TELEGRAM_BOT_TOKEN')
+    chat = os.environ.get('TELEGRAM_CHAT_ID')
+    if not token or not chat:
+        return
+    try:
+        payload = json.dumps({'chat_id': chat, 'text': 'Auto Income SK: тестове сповіщення. Реальні заявки ще не активовані.'}).encode()
+        req = urllib.request.Request('https://api.telegram.org/bot' + token + '/sendMessage', data=payload, headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=8) as response:
+            print('Telegram test:', 'ok' if json.load(response).get('ok') else 'failed', flush=True)
+    except Exception:
+        print('Telegram test: failed', flush=True)
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -91,4 +106,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, b'{"valid":true,"stored":false}')
 
 if __name__ == "__main__":
+    if os.environ.get("TELEGRAM_STARTUP_TEST") == "1":
+        telegram_test()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8000"))), Handler).serve_forever()
