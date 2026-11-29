@@ -8,7 +8,7 @@ import urllib.error
 import re
 
 
-def telegram_test(message='Auto Income SK: тестове сповіщення. Реальні заявки ще не активовані.'):
+def telegram_test(message='ROSOKHA GROUP: тестове сповіщення. Реальні заявки ще не активовані.'):
     raw = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
     matches = re.findall(r'(?<![\w-])\d{5,16}:[A-Za-z0-9_-]{30,80}(?![\w-])', raw)
     if len(matches) != 1:
@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
             except (psycopg.Error, RuntimeError):
                 self.send(503, b'{"error":"database_unavailable"}')
                 return
-            self.send(201, json.dumps({"test": True, "id": ident, "telegram_delivered": bool(telegram_test("Auto Income SK: TEST " + ident + " | " + data["service"] + " | " + data["area"]))}).encode())
+            self.send(201, json.dumps({"test": True, "id": ident, "telegram_delivered": bool(telegram_test("ROSOKHA GROUP: TEST " + ident + " | " + data["service"] + " | " + data["area"]))}).encode())
             return
         self.send(200, b'{"valid":true,"stored":false}')
 
@@ -129,7 +129,7 @@ if __name__ == "__main__":
         try:
             ident = store_test({"service": "Sadrokartón", "area": "Ružinov"})
             print("Lead self-test: database ok", flush=True)
-            print("Lead self-test: telegram", bool(telegram_test("Auto Income SK: TEST — перевірка бази даних та доставки заявки. " + ident)), flush=True)
+            print("Lead self-test: telegram", bool(telegram_test("ROSOKHA GROUP: TEST — перевірка бази даних та доставки заявки. " + ident)), flush=True)
         except Exception as exc:
             print("Lead self-test: failed", type(exc).__name__, flush=True)
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8000"))), Handler).serve_forever()
