@@ -8,7 +8,7 @@ import urllib.error
 import re
 
 
-def telegram_test():
+def telegram_test(message='Auto Income SK: тестове сповіщення. Реальні заявки ще не активовані.'):
     raw = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
     matches = re.findall(r'(?<![\w-])\d{5,16}:[A-Za-z0-9_-]{30,80}(?![\w-])', raw)
     if len(matches) != 1:
@@ -19,10 +19,12 @@ def telegram_test():
     if not token or not chat:
         return
     try:
-        payload = json.dumps({'chat_id': chat, 'text': 'Auto Income SK: тестове сповіщення. Реальні заявки ще не активовані.'}).encode()
+        payload = json.dumps({'chat_id': chat, 'text': message}).encode()
         req = urllib.request.Request('https://api.telegram.org/bot' + token + '/sendMessage', data=payload, headers={'Content-Type': 'application/json'})
         with urllib.request.urlopen(req, timeout=8) as response:
-            print('Telegram test:', 'ok' if json.load(response).get('ok') else 'failed', flush=True)
+            ok = bool(json.load(response).get('ok'))
+            print('Telegram test:', 'ok' if ok else 'failed', flush=True)
+            return ok
     except urllib.error.HTTPError as exc:
         print('Telegram test: HTTP status', exc.code, flush=True)
     except Exception as exc:
@@ -110,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
             except (psycopg.Error, RuntimeError):
                 self.send(503, b'{"error":"database_unavailable"}')
                 return
-            self.send(201, json.dumps({"test": True, "id": ident}).encode())
+            self.send(201, json.dumps({"test": True, "id": ident, "telegram_delivered": bool(telegram_test("Auto Income SK: TEST " + ident + " | " + data["service"] + " | " + data["area"]))}).encode())
             return
         self.send(200, b'{"valid":true,"stored":false}')
 
