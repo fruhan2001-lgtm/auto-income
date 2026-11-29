@@ -4,6 +4,7 @@ import hmac
 import psycopg
 import os
 import urllib.request
+import urllib.error
 
 
 def telegram_test():
@@ -16,8 +17,10 @@ def telegram_test():
         req = urllib.request.Request('https://api.telegram.org/bot' + token + '/sendMessage', data=payload, headers={'Content-Type': 'application/json'})
         with urllib.request.urlopen(req, timeout=8) as response:
             print('Telegram test:', 'ok' if json.load(response).get('ok') else 'failed', flush=True)
-    except Exception:
-        print('Telegram test: failed', flush=True)
+    except urllib.error.HTTPError as exc:
+        print('Telegram test: HTTP status', exc.code, flush=True)
+    except Exception as exc:
+        print('Telegram test: error type', type(exc).__name__, flush=True)
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
