@@ -31,6 +31,7 @@ def telegram_test(message='Auto Income SK: тестове сповіщення. 
         print('Telegram test: error type', type(exc).__name__, flush=True)
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 PAGE = Path(__file__).with_name("index.html")
 SERVICES = {"Sadrokartón", "Obklady a dlažby", "Rekonštrukcia", "Iné"}
@@ -73,11 +74,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/":
+        if urlsplit(self.path).path in ("/", "/index.html", ""):
             self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-        elif self.path == "/health":
+        elif urlsplit(self.path).path == "/health":
             self.send(200, b'{"status":"ok","lead_storage":false}')
-        elif self.path == "/health/db":
+        elif urlsplit(self.path).path == "/health/db":
             try:
                 with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5) as conn:
                     conn.execute("SELECT 1")
