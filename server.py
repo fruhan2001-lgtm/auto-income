@@ -66,6 +66,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.end_headers()
         self.wfile.write(body)
 
@@ -89,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, b'{"error":"not_found"}')
             return
         try:
+            if self.headers.get_content_type() != "application/json":
+                raise ValueError()
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 12000:
                 raise ValueError()
