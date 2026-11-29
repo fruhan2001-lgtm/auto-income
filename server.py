@@ -5,10 +5,16 @@ import psycopg
 import os
 import urllib.request
 import urllib.error
+import re
 
 
 def telegram_test():
-    token = os.environ.get('TELEGRAM_BOT_TOKEN')
+    raw = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
+    matches = re.findall(r'(?<![\w-])\d{5,16}:[A-Za-z0-9_-]{30,80}(?![\w-])', raw)
+    if len(matches) != 1:
+        print('Telegram test: invalid token format', flush=True)
+        return
+    token = matches[0]
     chat = os.environ.get('TELEGRAM_CHAT_ID')
     if not token or not chat:
         return
