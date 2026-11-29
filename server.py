@@ -119,4 +119,11 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if os.environ.get("TELEGRAM_STARTUP_TEST") == "1":
         telegram_test()
+    if os.environ.get("LEAD_SELF_TEST") == "1":
+        try:
+            ident = store_test({"service": "Sadrokartón", "area": "Ružinov"})
+            print("Lead self-test: database ok", flush=True)
+            print("Lead self-test: telegram", bool(telegram_test("Auto Income SK: TEST — перевірка бази даних та доставки заявки. " + ident)), flush=True)
+        except Exception as exc:
+            print("Lead self-test: failed", type(exc).__name__, flush=True)
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8000"))), Handler).serve_forever()
